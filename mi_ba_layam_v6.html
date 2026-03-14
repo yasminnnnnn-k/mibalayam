@@ -1,0 +1,576 @@
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,400&family=Heebo:wght@300;400;500;700&family=DM+Mono:wght@400;500&display=swap');
+:root{
+  --cream:#f5f9ff;--ink:#0a1e38;--ink2:#2a4a6a;--ink3:#6a90b8;
+  --sea1:#1a7abf;--sea2:#0d5a9a;
+  --yes-bg:#e6faf0;--yes-b:#4ac880;--yes-t:#0a5830;
+  --may-bg:#fff8e6;--may-b:#e8b840;--may-t:#6a3800;
+  --no-bg:#fef0f0;--no-b:#e87070;--no-t:#6a1010;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+.app{font-family:'Heebo',sans-serif;background:var(--cream);color:var(--ink);direction:rtl;overflow-x:hidden;}
+
+/* ══ HERO ══ */
+.hero{position:relative;height:340px;overflow:hidden;}
+.hero canvas{position:absolute;inset:0;width:100%;height:100%;display:block;}
+.hero-veil{position:absolute;inset:0;background:linear-gradient(180deg,transparent 20%,rgba(245,249,255,0.2) 55%,rgba(245,249,255,0.88) 80%,var(--cream) 100%);}
+.hero-text{position:absolute;bottom:0;left:0;right:0;padding:1.4rem 1.5rem 1rem;}
+.hero-subtitle{font-family:'DM Mono',monospace;font-size:11px;letter-spacing:0.15em;color:var(--sea1);text-transform:uppercase;margin-bottom:6px;}
+.hero-title{font-family:'Playfair Display',serif;font-size:50px;font-weight:900;line-height:1;color:var(--ink);margin-bottom:4px;text-shadow:0 2px 16px rgba(255,255,255,0.9);}
+.hero-tagline{font-size:13px;color:var(--ink3);font-weight:300;}
+.hero-tagline strong{color:var(--ink2);font-weight:500;}
+
+/* ══ TABS ══ */
+.tab-bar{display:flex;border-bottom:1px solid rgba(26,122,191,0.12);padding:0 1.5rem;background:var(--cream);position:sticky;top:0;z-index:10;box-shadow:0 1px 8px rgba(10,30,56,0.06);}
+.tab-item{flex:1;padding:14px 0;font-size:13px;font-weight:500;color:var(--ink3);border-bottom:2px solid transparent;cursor:pointer;text-align:center;transition:all 0.2s;}
+.tab-item:hover{color:var(--ink2);}
+.tab-item.active{color:var(--sea1);border-bottom-color:var(--sea1);}
+
+/* ══ PANELS ══ */
+.panel{display:none;padding:1.4rem 1.5rem;}
+.panel.active{display:block;}
+
+/* ══ LABELS ══ */
+.sec{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:0.18em;color:var(--ink3);text-transform:uppercase;margin-bottom:10px;}
+
+/* ══ CHIPS ══ */
+.chips{display:flex;gap:7px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none;margin-bottom:1.2rem;}
+.chips::-webkit-scrollbar{display:none;}
+.chip{flex-shrink:0;background:#fff;border:1px solid rgba(26,122,191,0.18);border-radius:14px;padding:10px 14px;cursor:pointer;text-align:center;min-width:68px;transition:all 0.18s;box-shadow:0 1px 4px rgba(10,30,56,0.06);}
+.chip:hover{border-color:var(--sea1);transform:translateY(-1px);box-shadow:0 3px 10px rgba(26,122,191,0.15);}
+.chip.on{background:var(--sea1);border-color:var(--sea1);box-shadow:0 4px 14px rgba(26,122,191,0.35);transform:translateY(-1px);}
+.chip .cl{font-size:9px;color:var(--ink3);font-family:'DM Mono',monospace;margin-bottom:2px;}
+.chip .cn{font-size:20px;font-weight:700;color:var(--ink);line-height:1.1;}
+.chip .cm{font-size:9px;color:var(--ink3);margin-top:1px;}
+.chip.on .cl,.chip.on .cn,.chip.on .cm{color:#fff;}
+
+/* ══ HOURS ══ */
+.hours{display:flex;gap:5px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none;margin-bottom:1.3rem;}
+.hours::-webkit-scrollbar{display:none;}
+.hr{flex-shrink:0;background:#fff;border:1px solid rgba(26,122,191,0.18);border-radius:9px;padding:7px 12px;font-size:12px;color:var(--ink2);font-family:'DM Mono',monospace;cursor:pointer;transition:all 0.15s;box-shadow:0 1px 3px rgba(10,30,56,0.05);}
+.hr:hover{border-color:var(--sea1);color:var(--ink);}
+.hr.on{background:var(--sea1);border-color:var(--sea1);color:#fff;box-shadow:0 3px 10px rgba(26,122,191,0.3);}
+
+/* ══ PREFS ══ */
+.prefs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:1.2rem;}
+.pcard{background:#fff;border:1px solid rgba(26,122,191,0.14);border-radius:14px;padding:12px 13px;box-shadow:0 1px 5px rgba(10,30,56,0.06);}
+.pcard-title{font-size:11px;font-weight:700;color:var(--ink);margin-bottom:9px;}
+.popt{display:flex;align-items:center;gap:7px;padding:4px 0;cursor:pointer;}
+.popt input[type=radio]{accent-color:var(--sea1);width:13px;height:13px;cursor:pointer;flex-shrink:0;}
+.popt label{font-size:11px;color:var(--ink2);cursor:pointer;line-height:1.3;}
+
+/* ══ VERDICT ══ */
+.vcard{border-radius:18px;padding:1.3rem 1.4rem;display:flex;align-items:center;gap:14px;margin-bottom:1.2rem;transition:all 0.35s;box-shadow:0 4px 20px rgba(0,0,0,0.07);}
+.vcard.yes{background:var(--yes-bg);border:1.5px solid var(--yes-b);}
+.vcard.maybe{background:var(--may-bg);border:1.5px solid var(--may-b);}
+.vcard.no{background:var(--no-bg);border:1.5px solid var(--no-b);}
+.vicn{width:54px;height:54px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;font-family:'DM Mono',monospace;font-weight:700;}
+.yes .vicn{background:#c8f5dc;color:#0a5830;border:1.5px solid var(--yes-b);}
+.maybe .vicn{background:#fde8a0;color:#6a3800;border:1.5px solid var(--may-b);}
+.no .vicn{background:#fdd0d0;color:#6a1010;border:1.5px solid var(--no-b);}
+.vmain{font-family:'Playfair Display',serif;font-size:21px;font-weight:700;}
+.yes .vmain{color:var(--yes-t);}
+.maybe .vmain{color:var(--may-t);}
+.no .vmain{color:var(--no-t);}
+.vsub{font-size:12px;margin-top:3px;line-height:1.45;color:var(--ink2);}
+
+/* ══ SCALES ══ */
+.sblock{margin-bottom:1.05rem;}
+.shead{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:5px;}
+.sname{font-size:13px;font-weight:500;color:var(--ink2);}
+.sval{font-size:18px;font-weight:700;color:var(--ink);font-family:'DM Mono',monospace;}
+.sunit{font-size:10px;color:var(--ink3);}
+.strack{height:11px;border-radius:99px;position:relative;margin-bottom:3px;box-shadow:inset 0 1px 3px rgba(0,0,0,0.08);}
+.sfill{position:absolute;top:0;left:0;height:100%;border-radius:99px;opacity:0.22;transition:width 0.65s cubic-bezier(.4,0,.2,1);}
+.sdot{position:absolute;top:50%;transform:translate(-50%,-50%);width:17px;height:17px;border-radius:50%;border:2.5px solid var(--cream);transition:left 0.65s cubic-bezier(.4,0,.2,1);z-index:2;box-shadow:0 2px 6px rgba(0,0,0,0.15);}
+.sticks{display:flex;justify-content:space-between;}
+.stk{font-size:9px;color:var(--ink3);font-family:'DM Mono',monospace;}
+.t-wind{background:linear-gradient(90deg,#78d860,#d8e820,#f89820,#f04020,#a01010);}
+.d-wind{background:#1a7abf;box-shadow:0 0 8px rgba(26,122,191,0.5);}
+.f-wind{background:#1a7abf;}
+.t-wave{background:linear-gradient(90deg,#90d8f8,#1898d8,#d8a818,#e04010,#900808);}
+.d-wave{background:#0870b0;box-shadow:0 0 8px rgba(8,112,176,0.5);}
+.f-wave{background:#0870b0;}
+.t-rain{background:linear-gradient(90deg,#c8e8f8,#4888d0,#1838b8,#7010b8);}
+.d-rain{background:#4858b8;box-shadow:0 0 8px rgba(72,88,184,0.5);}
+.f-rain{background:#4858b8;}
+
+/* ══ ACCURACY ══ */
+.accrow{display:flex;align-items:center;gap:10px;margin-top:5px;}
+.accbg{flex:1;height:5px;border-radius:99px;background:rgba(26,122,191,0.1);overflow:hidden;}
+.accfill{height:100%;border-radius:99px;transition:width 0.8s ease;}
+.accpct{font-size:13px;font-weight:500;font-family:'DM Mono',monospace;min-width:36px;}
+.accnote{font-size:11px;color:var(--ink3);margin-top:4px;line-height:1.5;}
+
+/* ══ WINDOWS ══ */
+.win-list{display:flex;flex-direction:column;gap:10px;}
+.win-card{background:#fff;border-radius:14px;border:1px solid rgba(26,122,191,0.14);padding:13px 15px;display:flex;align-items:center;gap:12px;box-shadow:0 1px 6px rgba(10,30,56,0.06);animation:fadeUp 0.3s ease both;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+.win-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;}
+.win-dot.yes{background:var(--yes-b);}
+.win-dot.maybe{background:var(--may-b);}
+.win-main{flex:1;}
+.win-day{font-size:13px;font-weight:700;color:var(--ink);}
+.win-time{font-size:12px;color:var(--ink2);margin-top:2px;}
+.win-cond{font-size:11px;color:var(--ink3);margin-top:2px;}
+.win-lbl{font-size:11px;font-weight:500;padding:3px 10px;border-radius:99px;flex-shrink:0;}
+.win-lbl.yes{background:var(--yes-bg);color:var(--yes-t);}
+.win-lbl.maybe{background:var(--may-bg);color:var(--may-t);}
+.no-wins{text-align:center;padding:2.5rem;color:var(--ink3);font-size:13px;line-height:2;}
+
+.divline{height:1px;background:rgba(26,122,191,0.1);margin:1rem 0;}
+.footer{text-align:center;padding:1.5rem;border-top:1px solid rgba(26,122,191,0.1);}
+.footer-name{font-family:'Playfair Display',serif;font-size:15px;color:var(--ink3);font-style:italic;letter-spacing:0.04em;}
+.loading{text-align:center;padding:2rem;color:var(--ink3);font-family:'DM Mono',monospace;font-size:11px;letter-spacing:0.1em;}
+.err{text-align:center;padding:2rem;color:#c03030;font-size:13px;}
+</style>
+
+<div class="app">
+  <div class="hero">
+    <canvas id="sc"></canvas>
+    <div class="hero-veil"></div>
+    <div class="hero-text">
+      <div class="hero-subtitle">הרצליה · 32.16°N 34.79°E</div>
+      <div class="hero-title">מי בא לים?</div>
+      <div class="hero-tagline"><strong>אין צורך לחפור.</strong> תשובה אחת מהירה.</div>
+    </div>
+  </div>
+
+  <div class="tab-bar">
+    <div class="tab-item active" id="tab-now" onclick="switchTab('now')">בדיקה ידנית</div>
+    <div class="tab-item" id="tab-win" onclick="switchTab('win')">מתי אפשר לצאת?</div>
+  </div>
+
+  <div class="panel active" id="panel-now">
+    <div class="sec">בחרי יום</div>
+    <div class="chips" id="day-chips"></div>
+    <div class="sec">בחרי שעה</div>
+    <div class="hours" id="hour-chips"></div>
+    <div class="sec">ההעדפות שלי</div>
+    <div class="prefs">
+      <div class="pcard">
+        <div class="pcard-title">רוח</div>
+        <div class="popt" onclick="sp('wind','5')"><input type="radio" name="pw" value="5"><label>עד 5 קשר</label></div>
+        <div class="popt" onclick="sp('wind','10')"><input type="radio" name="pw" value="10"><label>עד 10 קשר</label></div>
+        <div class="popt" onclick="sp('wind','any')"><input type="radio" name="pw" value="any" checked><label>לא משנה</label></div>
+      </div>
+      <div class="pcard">
+        <div class="pcard-title">גלים</div>
+        <div class="popt" onclick="sp('wave','0')"><input type="radio" name="pwa" value="0"><label>ללא גלים</label></div>
+        <div class="popt" onclick="sp('wave','0.5')"><input type="radio" name="pwa" value="0.5"><label>עד 0.5 מ׳</label></div>
+        <div class="popt" onclick="sp('wave','1')"><input type="radio" name="pwa" value="1" checked><label>עד 1 מ׳</label></div>
+      </div>
+      <div class="pcard">
+        <div class="pcard-title">גשם</div>
+        <div class="popt" onclick="sp('rain','no')"><input type="radio" name="pr" value="no"><label>בלי גשם</label></div>
+        <div class="popt" onclick="sp('rain','any')"><input type="radio" name="pr" value="any" checked><label>לא משנה</label></div>
+      </div>
+    </div>
+    <div id="res-now"><div class="loading">טוען תחזית...</div></div>
+  </div>
+
+  <div class="panel" id="panel-win">
+    <p style="font-size:13px;color:var(--ink2);margin-bottom:1rem;line-height:1.6;">לפי ההעדפות שהגדרת — הנה החלונות הטובים ביותר ל-5 הימים הקרובים:</p>
+    <div id="res-win"><div class="loading">טוען...</div></div>
+  </div>
+
+  <div class="footer"><div class="footer-name">יסמין קליין</div></div>
+</div>
+
+<script>
+const LAT=32.16,LON=34.79;
+let wData=null,mData=null,selDay=0,selHour=10;
+let prefs={wind:'any',wave:'1',rain:'any'};
+let activeTab='now';
+const HE_DAYS=['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'];
+const HE_MONTHS=['ינו׳','פבר׳','מרץ','אפר׳','מאי','יוני','יולי','אוג׳','ספט׳','אוק׳','נוב׳','דצמ׳'];
+
+function switchTab(t){activeTab=t;document.querySelectorAll('.tab-item').forEach(el=>el.classList.toggle('active',el.id==='tab-'+t));document.querySelectorAll('.panel').forEach(el=>el.classList.toggle('active',el.id==='panel-'+t));if(t==='win')renderWindows();}
+function sp(type,val){prefs[type]=val;render();if(activeTab==='win')renderWindows();}
+function gd(o){const d=new Date();d.setDate(d.getDate()+o);return d;}
+function ds(d){return d.toISOString().split('T')[0];}
+function fi(times,dateStr,h){const t=`${dateStr}T${String(h).padStart(2,'0')}`;return times.findIndex(x=>x.startsWith(t));}
+function sc(v,mn,mx){return Math.min(100,Math.max(0,((v-mn)/(mx-mn))*100)).toFixed(1);}
+function kn(kmh){return kmh*0.539957;}
+function verdict(knots,wave,rain){
+  let bad=[],warn=[];
+  if(prefs.wind!=='any'){const mw=parseFloat(prefs.wind);if(knots>mw*1.6)bad.push('רוח');else if(knots>mw)warn.push('רוח מעל ההעדפה');}
+  else{if(knots>25)bad.push('רוח חזקה');else if(knots>18)warn.push('רוח בינונית');}
+  if(prefs.wave!=='any'){const mwa=prefs.wave==='0'?0.15:parseFloat(prefs.wave);if(wave>mwa*1.7)bad.push('גלים');else if(wave>mwa)warn.push('גלים מעל ההעדפה');}
+  else{if(wave>1.8)bad.push('גלים גבוהים');else if(wave>1.0)warn.push('גלים בינוניים');}
+  if(prefs.rain==='no'&&rain>0.5)bad.push('גשם');
+  if(bad.length)return{cls:'no',icon:'✗',main:'לא יוצאים היום',sub:bad.join(', ')};
+  if(warn.length)return{cls:'maybe',icon:'~',main:'אפשרי — בזהירות',sub:warn.join(', ')};
+  return{cls:'yes',icon:'✓',main:'כן! יוצאים לים',sub:'תנאים מושלמים לפי ההעדפות שלך'};
+}
+function wdesc(k){if(k<=3)return'דממה';if(k<=7)return'רוח קלה';if(k<=12)return'רוח נוחה';if(k<=18)return'רוח בינונית';if(k<=24)return'רוח חזקה';return'סערה';}
+function wvdesc(m){if(m<=0.2)return'ים שקט';if(m<=0.5)return'גלים קטנים';if(m<=1.0)return'גלים נמוכים';if(m<=1.5)return'גלים בינוניים';return'גלים גבוהים';}
+function rdesc(mm){if(mm<0.1)return'ללא גשם';if(mm<1)return'גשם קל';return'גשם';}
+
+function buildDays(){const el=document.getElementById('day-chips');el.innerHTML='';for(let i=0;i<6;i++){const d=gd(i);const btn=document.createElement('div');btn.className='chip'+(i===0?' on':'');const lbl=i===0?'היום':i===1?'מחר':HE_DAYS[d.getDay()];btn.innerHTML=`<div class="cl">${lbl}</div><div class="cn">${d.getDate()}</div><div class="cm">${HE_MONTHS[d.getMonth()]}</div>`;btn.onclick=()=>{selDay=i;document.querySelectorAll('.chip').forEach((b,j)=>b.classList.toggle('on',j===i));render();};el.appendChild(btn);}}
+function buildHours(){const el=document.getElementById('hour-chips');el.innerHTML='';for(let h=6;h<=20;h++){const btn=document.createElement('div');btn.className='hr'+(h===10?' on':'');btn.textContent=String(h).padStart(2,'0')+':00';btn.onclick=()=>{selHour=h;document.querySelectorAll('.hr').forEach((b,j)=>b.classList.toggle('on',j===(h-6)));render();};el.appendChild(btn);}}
+
+function render(){
+  if(!wData||!mData)return;
+  const dateStr=ds(gd(selDay));
+  const wi=fi(wData.hourly.time,dateStr,selHour);
+  const mi=fi(mData.hourly.time,dateStr,selHour);
+  if(wi===-1){document.getElementById('res-now').innerHTML='<div class="err">אין נתונים לתאריך זה</div>';return;}
+  const knots=kn(wData.hourly.windspeed_10m[wi]);
+  const wave=mi>=0?(mData.hourly.wave_height[mi]||0):0;
+  const rain=wData.hourly.precipitation[wi]||0;
+  const v=verdict(knots,wave,rain);
+  const acc=selDay===0?92:selDay===1?86:selDay===2?78:selDay===3?66:selDay===4?54:44;
+  const acCol=acc>=80?'#1a9a50':acc>=65?'#c07010':'#c03030';
+  const wp=sc(knots,0,30),wavp=sc(wave,0,3),rp=sc(rain,0,15);
+  let wm='',wavm='';
+  if(prefs.wind!=='any'){const p=sc(parseFloat(prefs.wind),0,30);wm=`<div style="position:absolute;top:0;bottom:0;left:${p}%;width:2px;background:rgba(26,122,191,0.35);border-radius:2px;z-index:3;"></div>`;}
+  if(prefs.wave!=='any'){const pw=prefs.wave==='0'?0:parseFloat(prefs.wave);const p=sc(pw,0,3);wavm=`<div style="position:absolute;top:0;bottom:0;left:${p}%;width:2px;background:rgba(8,112,176,0.35);border-radius:2px;z-index:3;"></div>`;}
+  document.getElementById('res-now').innerHTML=`
+    <div class="vcard ${v.cls}"><div class="vicn">${v.icon}</div><div><div class="vmain">${v.main}</div><div class="vsub">${v.sub}<br><span style="font-size:11px;opacity:0.7;">${wdesc(knots)} · ${wvdesc(wave)} · ${rdesc(rain)}</span></div></div></div>
+    <div class="sblock"><div class="shead"><div class="sname">רוח</div><div><span class="sunit">קשר </span><span class="sval">${knots.toFixed(1)}</span></div></div><div class="strack t-wind">${wm}<div class="sfill f-wind" style="width:${wp}%"></div><div class="sdot d-wind" style="left:${wp}%"></div></div><div class="sticks"><span class="stk">0</span><span class="stk">10</span><span class="stk">20</span><span class="stk">30+</span></div></div>
+    <div class="sblock"><div class="shead"><div class="sname">גלים</div><div><span class="sunit">מטר </span><span class="sval">${wave.toFixed(2)}</span></div></div><div class="strack t-wave">${wavm}<div class="sfill f-wave" style="width:${wavp}%"></div><div class="sdot d-wave" style="left:${wavp}%"></div></div><div class="sticks"><span class="stk">0</span><span class="stk">1</span><span class="stk">2</span><span class="stk">3+</span></div></div>
+    <div class="sblock"><div class="shead"><div class="sname">גשם</div><div><span class="sunit">מ"מ/שעה </span><span class="sval">${rain.toFixed(1)}</span></div></div><div class="strack t-rain"><div class="sfill f-rain" style="width:${rp}%"></div><div class="sdot d-rain" style="left:${rp}%"></div></div><div class="sticks"><span class="stk">0</span><span class="stk">5</span><span class="stk">10</span><span class="stk">15+</span></div></div>
+    <div class="divline"></div>
+    <div class="sec">דיוק התחזית</div>
+    <div class="accrow"><div class="accbg"><div class="accfill" style="width:${acc}%;background:${acCol}"></div></div><div class="accpct" style="color:${acCol}">${acc}%</div></div>
+    <div class="accnote">${selDay<=1?'תחזית קצרת טווח — אמינה מאוד':selDay<=3?'תחזית בינונית — עם שוליים קטנים':'תחזית רחוקה — כיוון בלבד'}</div>
+  `;
+}
+
+function renderWindows(){
+  if(!wData||!mData)return;
+  const wins=[];
+  for(let day=0;day<5;day++){
+    const d=gd(day),dateStr=ds(d);
+    const dayLabel=day===0?'היום':day===1?'מחר':HE_DAYS[d.getDay()]+' '+d.getDate()+' '+HE_MONTHS[d.getMonth()];
+    for(let h=6;h<=20;h++){
+      const wi=fi(wData.hourly.time,dateStr,h),mi=fi(mData.hourly.time,dateStr,h);
+      if(wi===-1)continue;
+      const knots=kn(wData.hourly.windspeed_10m[wi]);
+      const wave=mi>=0?(mData.hourly.wave_height[mi]||0):0;
+      const rain=wData.hourly.precipitation[wi]||0;
+      const v=verdict(knots,wave,rain);
+      if(v.cls!=='no')wins.push({day,dayLabel,h,knots,wave,rain,cls:v.cls});
+    }
+  }
+  if(!wins.length){document.getElementById('res-win').innerHTML='<div class="no-wins">לא נמצאו חלונות מתאימים<br>ב-5 הימים הקרובים.<br><span style="font-size:12px;opacity:0.6;">נסי להרחיב את ההעדפות</span></div>';return;}
+  const blocks={};
+  wins.forEach(w=>{if(!blocks[w.day])blocks[w.day]={day:w.day,dayLabel:w.dayLabel,hours:[],cls:'maybe'};blocks[w.day].hours.push(w.h);if(w.cls==='yes')blocks[w.day].cls='yes';});
+  let html='<div class="win-list">';
+  Object.values(blocks).slice(0,6).forEach((b,i)=>{
+    const hrs=b.hours,from=Math.min(...hrs),to=Math.max(...hrs);
+    const rangeStr=from===to?`${String(from).padStart(2,'0')}:00`:`${String(from).padStart(2,'0')}:00 – ${String(to).padStart(2,'0')}:00`;
+    const mid=hrs[Math.floor(hrs.length/2)];
+    const d2=gd(b.day),ds2=ds(d2),wi2=fi(wData.hourly.time,ds2,mid),mi2=fi(mData.hourly.time,ds2,mid);
+    const knots2=wi2>=0?kn(wData.hourly.windspeed_10m[wi2]):0;
+    const wave2=mi2>=0?(mData.hourly.wave_height[mi2]||0):0;
+    html+=`<div class="win-card" style="animation-delay:${i*0.06}s"><div class="win-dot ${b.cls}"></div><div class="win-main"><div class="win-day">${b.dayLabel}</div><div class="win-time">${rangeStr} · ${hrs.length} שעות</div><div class="win-cond">${wdesc(knots2)} · ${wvdesc(wave2)}</div></div><div class="win-lbl ${b.cls}">${b.cls==='yes'?'מושלם':'אפשרי'}</div></div>`;
+  });
+  html+='</div>';
+  document.getElementById('res-win').innerHTML=html;
+}
+
+async function load(){
+  try{
+    const[wr,mr]=await Promise.all([
+      fetch(`https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}&hourly=windspeed_10m,precipitation&timezone=auto&forecast_days=6`),
+      fetch(`https://marine-api.open-meteo.com/v1/marine?latitude=${LAT}&longitude=${LON}&hourly=wave_height&timezone=auto&forecast_days=6`)
+    ]);
+    wData=await wr.json();mData=await mr.json();
+    buildDays();buildHours();render();
+  }catch(e){document.getElementById('res-now').innerHTML='<div class="err">שגיאה בטעינת הנתונים</div>';}
+}
+
+/* ══ RICH HERO ANIMATION ══ */
+(function(){
+  const cv=document.getElementById('sc');if(!cv)return;
+  const cx=cv.getContext('2d');
+  let W,H,T=0;
+
+  // Boat definitions — each with distinct sail color scheme
+  const BOAT_DEFS=[
+    {sailMain:'#e84040',sailJib:'#ff8080',hullTop:'#3a1a0a',hullBot:'#5a2a10'},
+    {sailMain:'#f0a020',sailJib:'#ffd060',hullTop:'#1a2a3a',hullBot:'#2a4a6a'},
+    {sailMain:'#20a848',sailJib:'#60e080',hullTop:'#2a1a0a',hullBot:'#4a3010'},
+    {sailMain:'#4070e0',sailJib:'#90b8ff',hullTop:'#1a1a2a',hullBot:'#2a2a4a'},
+    {sailMain:'#c030b0',sailJib:'#e880d8',hullTop:'#0a2a1a',hullBot:'#1a4a2a'},
+  ];
+
+  let boats=[];
+  const WAVES=[];
+
+  function resize(){
+    W=cv.parentElement.offsetWidth||400;H=340;cv.width=W;cv.height=H;
+    boats=[];
+    for(let i=0;i<5;i++){
+      const def=BOAT_DEFS[i];
+      boats.push({
+        x:W*(0.05+i*0.19+Math.random()*0.04),
+        baseY:H*0.64,
+        s:0.55+Math.random()*0.45,
+        spd:0.18+Math.random()*0.22,
+        ph:Math.random()*Math.PI*2,
+        bobAmp:1.8+Math.random()*1.2,
+        tiltAmp:0.03+Math.random()*0.025,
+        sailMain:def.sailMain,
+        sailJib:def.sailJib,
+        hullTop:def.hullTop,
+        hullBot:def.hullBot,
+        mast:'rgba(60,40,20,0.9)',
+        flag:def.sailMain,
+      });
+    }
+  }
+
+  function drawSky(){
+    const g=cx.createLinearGradient(0,0,0,H*0.62);
+    g.addColorStop(0,'#5bb8f5');
+    g.addColorStop(0.3,'#85cef7');
+    g.addColorStop(0.7,'#b8e4fa');
+    g.addColorStop(1,'#d4f0fb');
+    cx.fillStyle=g;cx.fillRect(0,0,W,H*0.62);
+  }
+
+  function drawSun(){
+    const sx=W*0.85,sy=H*0.13;
+    // outer glow layers
+    [[90,0.06],[60,0.1],[38,0.18],[22,0.7]].forEach(([r,a])=>{
+      const g=cx.createRadialGradient(sx,sy,0,sx,sy,r);
+      g.addColorStop(0,`rgba(255,220,60,${a})`);
+      g.addColorStop(1,'rgba(255,200,40,0)');
+      cx.beginPath();cx.arc(sx,sy,r,0,Math.PI*2);cx.fillStyle=g;cx.fill();
+    });
+    // crisp disc
+    cx.beginPath();cx.arc(sx,sy,18,0,Math.PI*2);
+    const disc=cx.createRadialGradient(sx-3,sy-3,1,sx,sy,18);
+    disc.addColorStop(0,'rgba(255,250,180,1)');
+    disc.addColorStop(1,'rgba(255,200,50,1)');
+    cx.fillStyle=disc;cx.fill();
+  }
+
+  function drawClouds(){
+    cx.save();
+    const cloudDefs=[
+      {x:W*0.08,y:H*0.1,r:42,drift:0.12},
+      {x:W*0.38,y:H*0.06,r:34,drift:0.08},
+      {x:W*0.62,y:H*0.13,r:28,drift:0.1},
+    ];
+    cloudDefs.forEach(cl=>{
+      const ox=Math.sin(T*cl.drift)*8;
+      cx.globalAlpha=0.88;
+      cx.fillStyle='rgba(255,255,255,0.95)';
+      // cloud puffs
+      [[0,0,cl.r],[cl.r*0.62,-cl.r*0.3,cl.r*0.76],[-(cl.r*0.58),-cl.r*0.22,cl.r*0.7],[cl.r*1.12,cl.r*0.08,cl.r*0.6],[-(cl.r*1.1),cl.r*0.1,cl.r*0.5]].forEach(([dx,dy,cr])=>{
+        cx.beginPath();cx.arc(cl.x+dx+ox,cl.y+dy,cr,0,Math.PI*2);cx.fill();
+      });
+    });
+    cx.restore();
+  }
+
+  function buildWaves(){
+    // pre-generate wave configs
+    if(WAVES.length)return;
+    for(let w=0;w<7;w++)WAVES.push({
+      yOff:w*13,
+      amp:2.2-w*0.18,
+      freq:0.013+w*0.0005,
+      speed:0.55+w*0.04,
+      phaseShift:w*1.05,
+      alpha:0.04+w*0.025,
+      strokeAlpha:0.08+w*0.03,
+      r:Math.round(20+w*14),
+      g:Math.round(130+w*10),
+      b:Math.round(210-w*8),
+    });
+  }
+
+  function drawSea(){
+    const hy=H*0.62;
+    // base deep gradient
+    const g=cx.createLinearGradient(0,hy,0,H);
+    g.addColorStop(0,'#30a8e0');
+    g.addColorStop(0.25,'#1888c8');
+    g.addColorStop(0.6,'#0e6aa8');
+    g.addColorStop(1,'#0a4880');
+    cx.fillStyle=g;cx.fillRect(0,hy,W,H-hy);
+
+    // sun shimmer column
+    const sx=W*0.85;
+    const shimW=30+Math.sin(T*2)*5;
+    for(let i=0;i<4;i++){
+      const sg=cx.createLinearGradient(sx-shimW,hy+i*20,sx+shimW,H);
+      sg.addColorStop(0,'rgba(255,230,80,0)');
+      sg.addColorStop(0.5,`rgba(255,220,60,${0.12-i*0.025})`);
+      sg.addColorStop(1,'rgba(255,210,40,0)');
+      cx.fillStyle=sg;
+      cx.fillRect(sx-shimW-i*8,hy+i*18,shimW*2+i*16,H-hy-i*18);
+    }
+
+    // wave layers
+    buildWaves();
+    WAVES.forEach(wv=>{
+      cx.beginPath();
+      const yo=hy+wv.yOff;
+      cx.moveTo(0,yo);
+      for(let x=0;x<=W;x+=3){
+        const y=yo
+          +Math.sin(x*wv.freq+T*wv.speed+wv.phaseShift)*wv.amp
+          +Math.sin(x*wv.freq*1.7+T*(wv.speed*0.6))*wv.amp*0.35
+          +Math.sin(x*wv.freq*0.5+T*(wv.speed*1.3))*wv.amp*0.2;
+        cx.lineTo(x,y);
+      }
+      cx.lineTo(W,H);cx.lineTo(0,H);cx.closePath();
+      cx.fillStyle=`rgba(${wv.r},${wv.g},${wv.b},${wv.alpha})`;cx.fill();
+      cx.strokeStyle=`rgba(255,255,255,${wv.strokeAlpha})`;cx.lineWidth=0.7;cx.stroke();
+    });
+
+    // horizon sparkles
+    cx.save();
+    for(let i=0;i<18;i++){
+      const sx2=(i*137+Math.sin(T*0.3+i)*30)%W;
+      const sy2=hy+Math.abs(Math.sin(T*0.4+i*2.3))*22;
+      const alpha=0.1+0.4*Math.abs(Math.sin(T*1.2+i*1.7));
+      cx.fillStyle=`rgba(255,255,255,${alpha})`;
+      cx.beginPath();cx.arc(sx2,sy2,0.8,0,Math.PI*2);cx.fill();
+    }
+    cx.restore();
+  }
+
+  function drawBoat(b){
+    // wave height at boat position for grounding
+    const waveY=computeWaveY(b.x,H*0.62+b.bobAmp*3);
+    const bob=Math.sin(T*1.05+b.ph)*b.bobAmp;
+    const tilt=Math.sin(T*0.8+b.ph)*b.tiltAmp;
+
+    // boat sits ON the water surface
+    const BY=waveY+bob;
+
+    cx.save();
+    cx.translate(b.x,BY);
+    cx.rotate(tilt);
+    cx.scale(b.s,b.s);
+
+    // === HULL ===
+    cx.beginPath();
+    cx.moveTo(-28,0);
+    cx.bezierCurveTo(-28,8,-18,14,0,15);
+    cx.bezierCurveTo(18,14,28,8,28,0);
+    cx.lineTo(22,-5);
+    cx.lineTo(-22,-5);
+    cx.closePath();
+    const hullG=cx.createLinearGradient(0,-5,0,15);
+    hullG.addColorStop(0,b.hullTop);
+    hullG.addColorStop(1,b.hullBot);
+    cx.fillStyle=hullG;cx.fill();
+    // hull shine
+    cx.beginPath();cx.moveTo(-20,-3);cx.lineTo(20,-3);
+    cx.strokeStyle='rgba(255,255,255,0.15)';cx.lineWidth=1;cx.stroke();
+
+    // waterline reflection
+    cx.save();cx.globalAlpha=0.18;
+    cx.scale(1,-0.3);cx.translate(0,-5);
+    cx.beginPath();cx.moveTo(-24,0);cx.bezierCurveTo(-24,6,-14,10,0,11);cx.bezierCurveTo(14,10,24,6,24,0);cx.lineTo(18,-4);cx.lineTo(-18,-4);cx.closePath();
+    cx.fillStyle=b.hullTop;cx.fill();
+    cx.restore();
+
+    // === MAST ===
+    cx.beginPath();cx.moveTo(2,-5);cx.lineTo(3,-65);
+    cx.strokeStyle=b.mast;cx.lineWidth=2;cx.stroke();
+    // shrouds
+    cx.beginPath();cx.moveTo(3,-60);cx.lineTo(-22,-2);cx.moveTo(3,-60);cx.lineTo(26,-2);
+    cx.strokeStyle='rgba(100,80,50,0.35)';cx.lineWidth=0.6;cx.stroke();
+    // boom
+    cx.beginPath();cx.moveTo(3,-8);cx.lineTo(30,-14);
+    cx.strokeStyle=b.mast;cx.lineWidth=1.2;cx.stroke();
+
+    // === MAINSAIL ===
+    cx.beginPath();
+    cx.moveTo(3,-62);
+    cx.bezierCurveTo(32,-42,34,-20,30,-13);
+    cx.lineTo(3,-8);
+    cx.closePath();
+    const mainG=cx.createLinearGradient(3,-62,30,-13);
+    mainG.addColorStop(0,b.sailMain);
+    mainG.addColorStop(0.6,b.sailMain+'cc');
+    mainG.addColorStop(1,b.sailMain+'88');
+    cx.fillStyle=mainG;cx.fill();
+    cx.strokeStyle='rgba(0,0,0,0.12)';cx.lineWidth=0.5;cx.stroke();
+    // sail belly sheen
+    cx.save();cx.globalAlpha=0.18;
+    cx.beginPath();cx.moveTo(8,-52);cx.bezierCurveTo(20,-38,22,-20,20,-14);cx.lineTo(8,-52);
+    cx.fillStyle='rgba(255,255,255,0.9)';cx.fill();cx.restore();
+
+    // === JIB ===
+    cx.beginPath();
+    cx.moveTo(3,-58);
+    cx.bezierCurveTo(-12,-38,-24,-18,-26,-3);
+    cx.lineTo(3,-6);
+    cx.closePath();
+    const jibG=cx.createLinearGradient(3,-58,-24,-4);
+    jibG.addColorStop(0,b.sailJib);
+    jibG.addColorStop(1,b.sailJib+'99');
+    cx.fillStyle=jibG;cx.fill();
+    cx.strokeStyle='rgba(0,0,0,0.1)';cx.lineWidth=0.4;cx.stroke();
+
+    // === FLAG ===
+    cx.save();
+    cx.translate(3,-65);
+    const flagFlap=Math.sin(T*3+b.ph)*4;
+    cx.beginPath();cx.moveTo(0,0);cx.lineTo(12+flagFlap,3);cx.lineTo(12+flagFlap*0.5,8);cx.lineTo(0,7);cx.closePath();
+    cx.fillStyle=b.flag;cx.fill();
+    cx.restore();
+
+    cx.restore();
+
+    // === WAKE ===
+    cx.save();
+    cx.translate(b.x+26*b.s,BY+2*b.s);
+    for(let i=0;i<5;i++){
+      const wakeAlpha=0.15-i*0.025;
+      cx.beginPath();
+      cx.moveTo(0,0);
+      cx.quadraticCurveTo(10+i*7,-(i+1)*2,22+i*12,(i)*1.5);
+      cx.strokeStyle=`rgba(255,255,255,${wakeAlpha})`;
+      cx.lineWidth=1.2-i*0.18;cx.stroke();
+      // lower wake
+      cx.beginPath();
+      cx.moveTo(0,3);
+      cx.quadraticCurveTo(8+i*6,(i+1)*1.5,18+i*10,(i+1)*3);
+      cx.strokeStyle=`rgba(255,255,255,${wakeAlpha*0.6})`;
+      cx.lineWidth=0.7;cx.stroke();
+    }
+    cx.restore();
+  }
+
+  function computeWaveY(x,baseY){
+    // approximate wave height at position x
+    let y=baseY;
+    if(!WAVES.length)return y;
+    y+=Math.sin(x*WAVES[0].freq+T*WAVES[0].speed)*WAVES[0].amp;
+    y+=Math.sin(x*WAVES[1].freq+T*WAVES[1].speed+WAVES[1].phaseShift)*WAVES[1].amp*0.5;
+    return y;
+  }
+
+  function loop(){
+    T+=0.009;
+    cx.clearRect(0,0,W,H);
+    drawSky();
+    drawSun();
+    drawClouds();
+    drawSea();
+    // draw boats back-to-front (by y position, smaller=further=lower y)
+    [...boats].sort((a,b2)=>a.s-b2.s).forEach(b=>{
+      b.x-=b.spd;
+      if(b.x<-70)b.x=W+70;
+      drawBoat(b);
+    });
+    requestAnimationFrame(loop);
+  }
+  resize();buildWaves();loop();
+  window.addEventListener('resize',()=>{resize();WAVES.length=0;buildWaves();});
+})();
+
+load();
+</script>
